@@ -132,7 +132,7 @@ function MatchCenter() {
     type: 'no_show' | 'misconduct' | 'safety_issue',
     description: string,
   ) => {
-    reportIncident(type, description)
+    reportIncident(type, description, 'requester')
   }
 
   const formatElapsed = (seconds: number) => {

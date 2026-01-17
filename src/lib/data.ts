@@ -3,6 +3,11 @@ export type MatchStatus = 'pending' | 'confirmed' | 'in_progress' | 'completed' 
 export type IncidentType = 'no_show' | 'misconduct' | 'safety_issue'
 export type SportType = 'Badminton' | 'Tennis' | 'Football' | 'Basketball'
 
+// Result reporting types
+export type ResultStatus = 'pending_report' | 'pending_confirmation' | 'confirmed' | 'disputed' | 'admin_review'
+export type DeclaredWinner = 'requester' | 'opponent' | 'draw'
+export type DisputeReason = 'incorrect_result' | 'match_not_played' | 'other'
+
 // Sport-specific metrics configuration
 export interface SportMetricConfig {
   key: string
@@ -125,12 +130,39 @@ export interface IncidentReport {
   type: IncidentType
   description: string
   timestamp: number
-  reportedBy: string
+  reportedBy: 'requester' | 'opponent'
+}
+
+export interface TrustCriteria {
+  identity: boolean
+  skill: boolean
+  safety: boolean
+  punctuality: boolean
+}
+
+// Report submitted by a party (requester or opponent)
+export interface MatchResultReport {
+  reportedBy: 'requester' | 'opponent'
+  declaredWinner: DeclaredWinner
+  stars: number
+  trustCriteria: TrustCriteria
+  review: string
+  images: Array<string> // base64 or URLs for demo
+  submittedAt: number
+}
+
+// Dispute information
+export interface DisputeInfo {
+  reason: DisputeReason
+  description: string
+  images: Array<string>
+  submittedAt: number
 }
 
 export interface Match {
   id: string
   opponentId: number
+  requesterId: string // who initiated the match request
   status: MatchStatus
   scheduledTime: number
   venue: string
@@ -139,18 +171,20 @@ export interface Match {
   attendanceConfirmed: boolean
   incidents: IncidentReport[]
   createdAt: number
+  // Result reporting fields
+  resultStatus: ResultStatus
+  requesterReport?: MatchResultReport
+  opponentReport?: MatchResultReport
+  dispute?: DisputeInfo
+  resultSubmittedAt?: number // timestamp when requester submitted result (for 24h window)
 }
 
+// Legacy MatchResult for history (kept for backward compatibility)
 export interface MatchResult {
   matchId: string
   winner: 'user' | 'opponent' | 'draw'
   stars: number
-  trustCriteria: {
-    identity: boolean
-    skill: boolean
-    safety: boolean
-    punctuality: boolean
-  }
+  trustCriteria: TrustCriteria
   review: string
   incidents: IncidentReport[]
 }
